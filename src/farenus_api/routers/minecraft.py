@@ -27,7 +27,7 @@ def root():
     dependencies=[fastapi.Depends(auth.require_api_key)],
 )
 async def whitelist_add(data: PlayerRequest):
-    return await services.minecraft.whitelist_add(data.player)
+    return await services.minecraft.rcon.whitelist_add(data.player)
 
 
 @router.post(
@@ -37,4 +37,4 @@ async def whitelist_add(data: PlayerRequest):
     dependencies=[fastapi.Depends(auth.require_api_key)],
 )
 async def whitelist_remove(data: PlayerRequest):
-    return await services.minecraft.whitelist_remove(data.player)
+    return await services.minecraft.rcon.whitelist_remove(data.player)
