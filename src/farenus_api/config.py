@@ -1,6 +1,6 @@
-import importlib.metadata
 import pathlib
 import time
+import tomllib
 
 import dotenv
 
@@ -8,7 +8,8 @@ PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 ENV_FILE = dotenv.dotenv_values(PROJECT_ROOT / ".env")
 
-META = importlib.metadata.metadata("farenus-api")
+with (PROJECT_ROOT / "pyproject.toml").open("rb") as file:
+    META = tomllib.load(file)["project"]
 
 DATABASE_BACKEND = ENV_FILE.get("DATABASE_BACKEND", "sqlite").lower()
 
