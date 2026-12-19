@@ -10,7 +10,7 @@ from farenus_api import repositories
 
 router = fastapi.APIRouter(prefix="/weather", tags=["weather"])
 
-connection = typing.Annotated[typing.Any, fastapi.Depends(database.get_connection)]
+Connection = typing.Annotated[typing.Any, fastapi.Depends(database.get_connection)]
 
 
 class MeasurementBase(pydantic.BaseModel):
@@ -43,7 +43,7 @@ def root():
 def post_measurements(
     station_id: str,
     measurement: MeasurementRequest,
-    con: connection,
+    con: Connection,
 ):
     return repositories.weather.insert_measurement(
         con, station_id, **measurement.model_dump()
@@ -56,7 +56,7 @@ def post_measurements(
 )
 def get_measurements(
     station_id: str,
-    con: connection,
+    con: Connection,
     limit: int = 60,
 ):
     return repositories.weather.list_measurements(con, station_id, limit)
