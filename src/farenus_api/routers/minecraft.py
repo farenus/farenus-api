@@ -7,11 +7,11 @@ from farenus_api import services
 router = fastapi.APIRouter(prefix="/minecraft", tags=["minecraft"])
 
 
-class WhitelistCreate(pydantic.BaseModel):
+class PlayerRequest(pydantic.BaseModel):
     player: str = pydantic.Field(pattern=r"^[A-Za-z0-9_]{3,16}$")
 
 
-class WhitelistResponse(pydantic.BaseModel):
+class PlayerResponse(pydantic.BaseModel):
     player: str
 
 
@@ -23,18 +23,18 @@ def root():
 @router.post(
     "/whitelist/add",
     status_code=201,
-    response_model=WhitelistResponse,
+    response_model=PlayerResponse,
     dependencies=[fastapi.Depends(auth.require_api_key)],
 )
-async def whitelist_add(data: WhitelistCreate):
+async def whitelist_add(data: PlayerRequest):
     return await services.minecraft.whitelist_add(data.player)
 
 
 @router.post(
     "/whitelist/remove",
     status_code=201,
-    response_model=WhitelistResponse,
+    response_model=PlayerResponse,
     dependencies=[fastapi.Depends(auth.require_api_key)],
 )
-async def whitelist_remove(data: WhitelistCreate):
+async def whitelist_remove(data: PlayerRequest):
     return await services.minecraft.whitelist_remove(data.player)
