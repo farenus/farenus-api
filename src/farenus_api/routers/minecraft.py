@@ -1,3 +1,5 @@
+import typing
+
 import fastapi
 import pydantic
 
@@ -6,13 +8,15 @@ from farenus_api import services
 
 router = fastapi.APIRouter(prefix="/minecraft", tags=["minecraft"])
 
+Nickname = typing.Annotated[str, pydantic.Field(pattern=r"^[A-Za-z0-9_]{3,16}$")]
+
 
 class PlayerRequest(pydantic.BaseModel):
-    player: str = pydantic.Field(pattern=r"^[A-Za-z0-9_]{3,16}$")
+    player: Nickname
 
 
 class PlayerResponse(pydantic.BaseModel):
-    player: str
+    player: Nickname
 
 
 @router.get("")
