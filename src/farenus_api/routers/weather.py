@@ -13,13 +13,17 @@ router = fastapi.APIRouter(prefix="/weather", tags=["weather"])
 connection = typing.Annotated[typing.Any, fastapi.Depends(database.get_connection)]
 
 
-class MeasurementCreate(pydantic.BaseModel):
+class MeasurementBase(pydantic.BaseModel):
     temperature: float
     humidity: float
     pressure: float
 
 
-class MeasurementResponse(MeasurementCreate):
+class MeasurementRequest(MeasurementBase):
+    pass
+
+
+class MeasurementResponse(MeasurementBase):
     station_id: str
     id: int
     measured_at: datetime.datetime
@@ -38,7 +42,7 @@ def root():
 )
 def post_measurements(
     station_id: str,
-    measurement: MeasurementCreate,
+    measurement: MeasurementRequest,
     con: connection,
 ):
     return repositories.weather.insert_measurement(
