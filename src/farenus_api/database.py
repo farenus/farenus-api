@@ -1,35 +1,24 @@
-import sqlite3
+import sqlalchemy
 
 from farenus_api import config
 
 
-def _sqlite():
-    config.SQLITE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(config.SQLITE_PATH, check_same_thread=False)
-    con.row_factory = sqlite3.Row
-    con.execute("PRAGMA foreign_keys = ON")
-    con.execute("PRAGMA journal_mode = WAL")
-    return con
-
-
-def _open_connection():
+def create_engine():
     if config.DATABASE_BACKEND == "sqlite":
-        return _sqlite()
+        config.SQLITE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        engine = sqlalchemy.create_engine(f"sqlite:///{config.SQLITE_PATH}")
+        return engine
     raise ValueError(f"nieobsługiwany backend: {config.DATABASE_BACKEND}")
 
 
+engine = create_engine()
+metadata = sqlalchemy.MetaData()
+
+
 def get_connection():
-    con = _open_connection()
-    try:
+    with engine.begin() as con:
         yield con
-    finally:
-        con.close()
 
 
-def init_db(*schemas):
-    con = _open_connection()
-    try:
-        for schema in schemas:
-            con.executescript(schema)
-    finally:
-        con.close()
+def init():
+    metadata.create_all(engine)

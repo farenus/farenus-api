@@ -1,30 +1,46 @@
 import datetime
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS measurements (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    station_id TEXT NOT NULL,
-    measured_at TEXT NOT NULL,
-    temperature REAL NOT NULL,
-    humidity REAL NOT NULL,
-    pressure REAL NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_measurements_station_time
-    ON measurements (station_id, measured_at DESC);
-"""
+import sqlalchemy
+
+from farenus_api import database
+
+measurements = sqlalchemy.Table(
+    "measurements",
+    database.metadata,
+    sqlalchemy.Column("id", sqlalchemy.Integer, primary_key=True),
+    sqlalchemy.Column("station_id", sqlalchemy.String(32), nullable=False),
+    sqlalchemy.Column("measured_at", sqlalchemy.String(32), nullable=False),
+    sqlalchemy.Column("temperature", sqlalchemy.Float, nullable=False),
+    sqlalchemy.Column("humidity", sqlalchemy.Float, nullable=False),
+    sqlalchemy.Column("pressure", sqlalchemy.Float, nullable=False),
+)
+
+sqlalchemy.Index(
+    "idx_measurements_station_time",
+    measurements.c.station_id,
+    measurements.c.measured_at.desc(),
+)
 
 
 def insert_measurement(con, station_id, temperature, humidity, pressure):
     measured_at = datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")
-    with con:
-        cursor = con.execute(
+
+    result = con.execute(
+        sqlalchemy.text(
             "INSERT INTO measurements "
             "(station_id, measured_at, temperature, humidity, pressure) "
-            "VALUES (?, ?, ?, ?, ?)",
-            (station_id, measured_at, temperature, humidity, pressure),
-        )
+            "VALUES (:station_id, :measured_at, :temperature, :humidity, :pressure)"
+        ),
+        {
+            "station_id": station_id,
+            "measured_at": measured_at,
+            "temperature": temperature,
+            "humidity": humidity,
+            "pressure": pressure,
+        },
+    )
     return {
-        "id": cursor.lastrowid,
+        "id": result.lastrowid,
         "station_id": station_id,
         "measured_at": measured_at,
         "temperature": temperature,
@@ -34,9 +50,15 @@ def insert_measurement(con, station_id, temperature, humidity, pressure):
 
 
 def list_measurements(con, station_id, limit):
-    rows = con.execute(
-        "SELECT * FROM measurements WHERE station_id = ? "
-        "ORDER BY measured_at DESC LIMIT ?",
-        (station_id, limit),
-    ).fetchall()
+    rows = (
+        con.execute(
+            sqlalchemy.text(
+                "SELECT * FROM measurements WHERE station_id = :station_id "
+                "ORDER BY measured_at DESC LIMIT :limit"
+            ),
+            {"station_id": station_id, "limit": limit},
+        )
+        .mappings()
+        .all()
+    )
     return [dict(row) for row in rows]

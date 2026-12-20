@@ -5,7 +5,6 @@ import fastapi.middleware.cors
 
 from farenus_api import config
 from farenus_api import database
-from farenus_api import repositories
 from farenus_api import routers
 
 DEBUG = config.API_DEBUG_MODE
@@ -13,7 +12,7 @@ DEBUG = config.API_DEBUG_MODE
 
 @contextlib.asynccontextmanager
 async def lifespan(app):
-    database.init_db(repositories.weather.SCHEMA)
+    database.init()
     yield
 
 
