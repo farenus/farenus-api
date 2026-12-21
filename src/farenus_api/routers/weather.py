@@ -40,7 +40,7 @@ def root():
     response_model=MeasurementResponse,
     dependencies=[fastapi.Depends(auth.require_api_key)],
 )
-def post_measurements(
+def create_measurement(
     station_id: str,
     measurement: MeasurementRequest,
     con: Connection,
@@ -54,7 +54,7 @@ def post_measurements(
     "/stations/{station_id}/measurements",
     response_model=list[MeasurementResponse],
 )
-def get_measurements(
+def list_measurements(
     station_id: str,
     con: Connection,
     limit: int = 60,
