@@ -5,7 +5,7 @@ import sqlalchemy
 from farenus_api import database
 
 measurements = sqlalchemy.Table(
-    "measurements",
+    "weather_measurements",
     database.metadata,
     sqlalchemy.Column("id", sqlalchemy.Integer, primary_key=True),
     sqlalchemy.Column("station_id", sqlalchemy.String(32), nullable=False),
@@ -16,7 +16,7 @@ measurements = sqlalchemy.Table(
 )
 
 sqlalchemy.Index(
-    "idx_measurements_station_time",
+    "idx_weather_measurements_station_time",
     measurements.c.station_id,
     measurements.c.measured_at.desc(),
 )
@@ -27,7 +27,7 @@ def insert_measurement(con, station_id, temperature, humidity, pressure):
 
     result = con.execute(
         sqlalchemy.text(
-            "INSERT INTO measurements "
+            "INSERT INTO weather_measurements "
             "(station_id, measured_at, temperature, humidity, pressure) "
             "VALUES (:station_id, :measured_at, :temperature, :humidity, :pressure)"
         ),
@@ -53,7 +53,7 @@ def list_measurements(con, station_id, limit):
     rows = (
         con.execute(
             sqlalchemy.text(
-                "SELECT * FROM measurements WHERE station_id = :station_id "
+                "SELECT * FROM weather_measurements WHERE station_id = :station_id "
                 "ORDER BY measured_at DESC LIMIT :limit"
             ),
             {"station_id": station_id, "limit": limit},
