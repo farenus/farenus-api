@@ -25,8 +25,11 @@ MARIADB_PASSWORD = ENV_FILE.get("MARIADB_PASSWORD")
 
 MARIADB_DATABASE = ENV_FILE.get("MARIADB_DATABASE")
 
-
-CORS_ORIGINS = ENV_FILE.get("CORS_ORIGINS")
+CORS_ORIGINS = [
+    origin.strip().rstrip("/")
+    for origin in (ENV_FILE.get("CORS_ORIGINS") or "").split(",")
+    if origin.strip()
+]
 
 
 def _to_bool(value: str) -> bool:
