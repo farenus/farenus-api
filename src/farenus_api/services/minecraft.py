@@ -26,6 +26,6 @@ class Rcon:
 
 rcon = Rcon(
     config.MINECRAFT_RCON_HOST,
-    int(config.MINECRAFT_RCON_PORT),
+    config.MINECRAFT_RCON_PORT,
     config.MINECRAFT_RCON_PASSWORD,
 )
