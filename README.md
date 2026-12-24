@@ -22,10 +22,10 @@ API działa pod `http://127.0.0.1:8000`, dokumentacja znajduje się pod `/docs`
 
 ## Klucze API
 
-Skrypt generujący klucz uwierzytelniający oraz jego hash:
+Skrypt generujący klucz uwierzytelniający wraz z przypisanymi uprawnieniami:
 
 ```bash
-uv run scripts/keygen.py
+uv run python scripts/add_key.py <name> <scopes>
 ```
 
 ## Wdrożenie na serwer
