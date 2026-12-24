@@ -33,3 +33,9 @@ def create_key(con: sqlalchemy.Connection, name: str, key_hash: str) -> int:
     )
     result = con.execute(statement)
     return result.inserted_primary_key[0]
+
+
+def add_scopes(con: sqlalchemy.Connection, key_id: int, scopes: list[str]) -> None:
+    for scope in scopes:
+        statement = sqlalchemy.insert(api_key_scopes).values(key_id=key_id, scope=scope)
+        con.execute(statement)
