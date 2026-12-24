@@ -39,3 +39,9 @@ def add_scopes(con: sqlalchemy.Connection, key_id: int, scopes: list[str]) -> No
     for scope in scopes:
         statement = sqlalchemy.insert(api_key_scopes).values(key_id=key_id, scope=scope)
         con.execute(statement)
+
+
+def get_by_hash(con: sqlalchemy.Connection, key_hash: str) -> sqlalchemy.Row | None:
+    statement = sqlalchemy.select(api_keys).where(api_keys.c.key_hash == key_hash)
+    result = con.execute(statement)
+    return result.one_or_none()
