@@ -13,6 +13,7 @@ args = parser.parse_args()
 secret = secrets.token_hex(32)
 secret_hash = hashlib.sha256(secret.encode()).hexdigest()
 
+database.init()
 with database.engine.begin() as con:
     key_id = repositories.auth.create_key(
         con=con,
