@@ -26,7 +26,7 @@ api_key_scopes = sqlalchemy.Table(
 )
 
 
-def create_key(con, name, key_hash):
+def create_key(con: sqlalchemy.Connection, name: str, key_hash: str) -> int:
     created_at = datetime.datetime.now(datetime.UTC)
     statement = sqlalchemy.insert(api_keys).values(
         name=name, key_hash=key_hash, created_at=created_at
