@@ -17,7 +17,7 @@ class HealthResponse(pydantic.BaseModel):
 @router.get(
     "",
     response_model=HealthResponse,
-    dependencies=[fastapi.Depends(auth.require_api_key)],
+    dependencies=[fastapi.Depends(auth.require_scope("health:read"))],
 )
 def root() -> HealthResponse:
     return HealthResponse(
