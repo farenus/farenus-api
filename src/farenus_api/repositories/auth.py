@@ -1,3 +1,5 @@
+import datetime
+
 import sqlalchemy
 
 from farenus_api import database
@@ -22,3 +24,12 @@ api_key_scopes = sqlalchemy.Table(
     ),
     sqlalchemy.Column("scope", sqlalchemy.String(64), primary_key=True),
 )
+
+
+def create_key(con, name, key_hash):
+    created_at = datetime.datetime.now(datetime.UTC)
+    statement = sqlalchemy.insert(api_keys).values(
+        name=name, key_hash=key_hash, created_at=created_at
+    )
+    result = con.execute(statement)
+    return result.inserted_primary_key[0]
