@@ -28,7 +28,7 @@ def root():
     "/whitelist/add",
     status_code=201,
     response_model=PlayerResponse,
-    dependencies=[fastapi.Depends(auth.require_api_key)],
+    dependencies=[fastapi.Depends(auth.require_scope("minecraft:write"))],
 )
 async def whitelist_add(data: PlayerRequest):
     return await services.minecraft.rcon.whitelist_add(data.player)
@@ -38,7 +38,7 @@ async def whitelist_add(data: PlayerRequest):
     "/whitelist/remove",
     status_code=201,
     response_model=PlayerResponse,
-    dependencies=[fastapi.Depends(auth.require_api_key)],
+    dependencies=[fastapi.Depends(auth.require_scope("minecraft:write"))],
 )
 async def whitelist_remove(data: PlayerRequest):
     return await services.minecraft.rcon.whitelist_remove(data.player)

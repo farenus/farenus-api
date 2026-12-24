@@ -38,7 +38,7 @@ def root():
     "/stations/{station_id}/measurements",
     status_code=201,
     response_model=MeasurementResponse,
-    dependencies=[fastapi.Depends(auth.require_api_key)],
+    dependencies=[fastapi.Depends(auth.require_scope("weather:write"))],
 )
 def create_measurement(
     station_id: str,
