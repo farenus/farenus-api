@@ -19,6 +19,7 @@ Connection = typing.Annotated[
 
 
 class Caller(pydantic.BaseModel):
+    id: int
     name: str
 
 
@@ -34,4 +35,17 @@ def require_api_key(con: Connection, api_key: ApiKey) -> Caller:
             status_code=fastapi.status.HTTP_401_UNAUTHORIZED,
             headers={"WWW-Authenticate": "X-API-Key"},
         )
-    return Caller(name=row.name)
+    return Caller(id=row.id, name=row.name)
+
+
+AuthCaller = typing.Annotated[Caller, fastapi.Depends(require_api_key)]
+
+
+def require_scope(scope: str):
+    def check(con: Connection, caller: AuthCaller) -> Caller:
+        scopes = repositories.auth.list_scopes(con=con, key_id=caller.id)
+        if scope not in scopes and "*" not in scopes:
+            raise fastapi.HTTPException(status_code=403)
+        return caller
+
+    return check
