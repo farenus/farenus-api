@@ -1,3 +1,4 @@
+from farenus_api.repositories import auth
 from farenus_api.repositories import weather
 
-__all__ = ["weather"]
+__all__ = ["auth", "weather"]
