@@ -45,3 +45,11 @@ def get_by_hash(con: sqlalchemy.Connection, key_hash: str) -> sqlalchemy.Row | N
     statement = sqlalchemy.select(api_keys).where(api_keys.c.key_hash == key_hash)
     result = con.execute(statement)
     return result.one_or_none()
+
+
+def list_scopes(con: sqlalchemy.Connection, key_id: int) -> list[str]:
+    statement = sqlalchemy.select(api_key_scopes.c.scope).where(
+        api_key_scopes.c.key_id == key_id
+    )
+    result = con.execute(statement)
+    return list(result.scalars().all())
