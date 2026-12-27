@@ -13,20 +13,20 @@ router = fastapi.APIRouter(prefix="/weather", tags=["weather"])
 Connection = typing.Annotated[typing.Any, fastapi.Depends(database.get_connection)]
 
 
-class MeasurementBase(pydantic.BaseModel):
+class ReadingBase(pydantic.BaseModel):
     temperature: float
     humidity: float
     pressure: float
 
 
-class MeasurementRequest(MeasurementBase):
+class ReadingRequest(ReadingBase):
     pass
 
 
-class MeasurementResponse(MeasurementBase):
+class ReadingResponse(ReadingBase):
     station_id: str
     id: int
-    measured_at: datetime.datetime
+    read_at: datetime.datetime
 
 
 @router.get("")
@@ -35,28 +35,26 @@ def root():
 
 
 @router.post(
-    "/stations/{station_id}/measurements",
+    "/stations/{station_id}/readings",
     status_code=201,
-    response_model=MeasurementResponse,
+    response_model=ReadingResponse,
     dependencies=[fastapi.Depends(auth.require_scope("weather:write"))],
 )
-def create_measurement(
+def create_reading(
     station_id: str,
-    measurement: MeasurementRequest,
+    reading: ReadingRequest,
     con: Connection,
 ):
-    return repositories.weather.insert_measurement(
-        con, station_id, **measurement.model_dump()
-    )
+    return repositories.weather.insert_reading(con, station_id, **reading.model_dump())
 
 
 @router.get(
-    "/stations/{station_id}/measurements",
-    response_model=list[MeasurementResponse],
+    "/stations/{station_id}/readings",
+    response_model=list[ReadingResponse],
 )
-def list_measurements(
+def list_readings(
     station_id: str,
     con: Connection,
     limit: int = 60,
 ):
-    return repositories.weather.list_measurements(con, station_id, limit)
+    return repositories.weather.list_readings(con, station_id, limit)
